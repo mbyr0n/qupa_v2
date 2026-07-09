@@ -21,21 +21,20 @@ namespace argos {
 
    public:
 
-      virtual Real CalculateReading(Real f_distance) {
-         /* Saturación a los 4cm (0.04m) según el sensor real */
-         if(f_distance <= 0.1) {
-            return 1.0;
-         }
-         /* Corte a los 50cm (0.50m) */
-         else if(f_distance >= 0.20) {
-            return 0.0;
-         }
-         /* Mapeo Lineal Suave: 
-         Garantiza que a 4cm sea 1.0 y a 50cm sea 0.0 sin saltos. */
-         else {
-            return (0.20-f_distance) / (0.20-0.1);
-         }
-      }
+       virtual Real CalculateReading(Real f_distance) {
+          /* Saturacion a los 4 cm (0.04 m), segun el sensor fisico. */
+          if(f_distance <= 0.04) {
+             return 1.0;
+          }
+          /* Corte a los 20 cm (0.20 m). */
+          else if(f_distance >= 0.20) {
+             return 0.0;
+          }
+          /* Mapeo lineal: 4 cm -> 1.0, 20 cm -> 0.0. */
+          else {
+             return (0.20-f_distance) / (0.20-0.04);
+          }
+       }
 
    };
 

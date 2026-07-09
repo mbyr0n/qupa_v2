@@ -1,0 +1,4 @@
+tick,event,robot,wall,section,task,start_tick,end_tick,dwell,greedy
+0,START_EXPERIMENT,NA,NA,NA,NA,0,0,0,true
+0,START_EXPERIMENT,NA,NA,NA,NA,0,0,0,true
+0,START_EXPERIMENT,NA,NA,NA,NA,0,0,0,true

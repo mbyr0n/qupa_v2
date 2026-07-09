@@ -80,8 +80,8 @@ namespace argos {
    static const CRadians LED_ANGLE_SLICE        = CRadians(ARGOS_PI / 6.0);
    static const CRadians HALF_LED_ANGLE_SLICE   = LED_ANGLE_SLICE * 0.5f;
 
-   static const Real OMNIDIRECTIONAL_CAMERA_ELEVATION = 0.245f;
-   static const Real TAG_ELEVATION = 0.245f;
+   static const Real OMNIDIRECTIONAL_CAMERA_ELEVATION = 0.22f;
+   static const Real TAG_ELEVATION = 0.24f;
    static const Real TAG_SIDE_LENGTH = 0.08f;
 
    //  ángulos de los 6 sensores de proximidad
