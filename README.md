@@ -13,41 +13,61 @@ The QUPA robot is a modular, low-cost platform developed in Ecuador by the CoRAL
 
 *Current Development:* A gripper mechanism is currently being implemented for the robot.
 
-## How to Compile the Argos3 QUPA Robot
+## Complete Compilation Guide
 
-Follow these steps to compile the QUPA robot plugin for the ARGoS3 simulator.
+This repository builds an external ARGoS3 robot plugin. The CMake project is in
+`src/`, not in the repository root, so the plugin must be configured with
+`cmake ../src` from a separate `build/` directory.
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/coral-espol/qupa_v2.git
+cd qupa_v2
 ```
 
-### 2. Prerequisites — Install ARGoS3
+Before compiling, verify that the CMake entry point exists:
 
-The QUPA plugin requires ARGoS3 to be installed system-wide.
+```bash
+ls src/CMakeLists.txt
+```
 
-#### 2.1 Install dependencies (Ubuntu 24)
+Expected output:
+
+```text
+src/CMakeLists.txt
+```
+
+If this file is missing, you are probably in the wrong directory or the
+repository clone is incomplete. Do not run `cmake .` from the repository root.
+
+### 2. Install System Dependencies
+
+The QUPA plugin requires ARGoS3, Qt5, OpenGL/GLU, Lua and CMake.
+
+Ubuntu 24:
 
 ```bash
 sudo apt update
 sudo apt install build-essential cmake git \
   libfreeimage-dev libfreeimageplus-dev \
-  qtbase5-dev libqt5opengl5-dev freeglut3-dev libxi-dev libxmu-dev \
+  qtbase5-dev libqt5opengl5-dev qtwayland5 \
+  freeglut3-dev libxi-dev libxmu-dev \
   liblua5.3-dev lua5.3 doxygen graphviz
 ```
 
-> ⚠ Ubuntu 24 no incluye el paquete `qt5-default`. Qt6 es el default,
-> pero ARGoS necesita Qt5, por eso se instala `qtbase5-dev` y
-> `libqt5opengl5-dev` explícitamente.
-> Si usás Wayland, instalá también `qtwayland5`.
+Ubuntu 24 does not ship `qt5-default`. Qt6 is the default Qt version, but ARGoS3
+needs Qt5, so `qtbase5-dev` and `libqt5opengl5-dev` are installed explicitly.
 
-#### 2.2 Clone and build ARGoS
+### 3. Build and Install ARGoS3
+
+The plugin has been tested with ARGoS3 installed under `/usr/local`.
 
 ```bash
 git clone https://github.com/ilpincy/argos3.git
 cd argos3
-mkdir build_simulator && cd build_simulator
+mkdir -p build_simulator
+cd build_simulator
 cmake ../src \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr/local \
@@ -58,69 +78,197 @@ sudo make install
 sudo ldconfig
 ```
 
-#### 2.3 Verify
+Verify the ARGoS3 installation:
 
 ```bash
+argos3 --version
 argos3 -q all
 ```
 
-Deberías ver una lista de plugins cargados sin errores.
+`argos3 -q all` should print the available actuators, sensors, media,
+visualizations and entities without fatal errors. For native tag support, check
+that the output includes `tag` under `AVAILABLE MEDIA`.
 
-### 3. Compile the QUPA plugin
+### 4. Compile the QUPA Plugin
+
+Return to the QUPA repository and configure CMake from `build/` using `../src`:
 
 ```bash
 cd ~/qupa_v2
-rm -rf build && mkdir build && cd build
+ls src/CMakeLists.txt
+rm -rf build
+mkdir build
+cd build
 cmake ../src \
   -DCMAKE_BUILD_TYPE=Release \
   -DARGOS_BUILD_FOR=simulator \
   -DCMAKE_INSTALL_PREFIX=/usr/local
 make -j"$(nproc)"
-sudo make install
 ```
 
-Para desarrollo local sin instalar globalmente, usar `ARGOS_PLUGIN_PATH`:
+Expected build artifact:
+
+```bash
+ls libargos3plugin_simulator_qupa.so
+```
+
+For development, you can load the plugin directly from `build/` without a global
+install:
 
 ```bash
 export ARGOS_PLUGIN_PATH="$HOME/qupa_v2/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN_PATH}"
 ```
 
-### 4. Test the QUPA robot
+To make that permanent, add the export line to your shell startup file
+(`~/.bashrc`, `~/.zshrc`, etc.).
+
+Alternatively, install the plugin globally:
 
 ```bash
+sudo make install
+sudo ldconfig
+```
+
+### 5. Verify That ARGoS Loads QUPA
+
+From the repository root:
+
+```bash
+cd ~/qupa_v2
+export ARGOS_PLUGIN_PATH="$HOME/qupa_v2/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN_PATH}"
+argos3 -q all
+```
+
+Check that the output includes:
+
+```text
+[ qupa ]
+```
+
+under `AVAILABLE ENTITIES`, and QUPA sensors such as:
+
+```text
+[ qupa_proximity (default) ]
+```
+
+under `AVAILABLE SENSORS`.
+
+### 6. Run an Example
+
+```bash
+cd ~/qupa_v2
+export ARGOS_PLUGIN_PATH="$HOME/qupa_v2/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN_PATH}"
 argos3 -c examples/experiments/test_qupa.argos
 ```
 
 Lua example controllers live in `examples/controllers/lua`.
 
-The robot 3D model is rendered from `qupa.obj` at runtime (not baked into the
-code). The OBJ file lives in the plugin directory and is transformed to match
-the physical body dimensions (scale 1.13×, Y-up to Z-up rotation).
+### 7. Troubleshooting
 
-### 5. Native tags for drone detection
+#### CMake says there is no `CMakeLists.txt`
 
-QUPA can expose a native ARGoS tag that drones detect through `tag_medium`.
-When enabled, the tag is also rendered visually as a checkerboard square on top
-of the robot in the 3D visualization.
-Define a tag medium and opt in per robot:
+You are probably running CMake from the wrong directory. The repository root does
+not contain `CMakeLists.txt`; the CMake project starts at `src/CMakeLists.txt`.
+
+Correct flow:
+
+```bash
+cd ~/qupa_v2
+rm -rf build
+mkdir build
+cd build
+cmake ../src
+```
+
+Incorrect flow:
+
+```bash
+cd ~/qupa_v2
+cmake .
+```
+
+#### CMake cannot find ARGoS
+
+This usually means ARGoS3 was not installed in the prefix passed to CMake. This
+README assumes `/usr/local`.
+
+Check:
+
+```bash
+argos3 --version
+ls /usr/local/share/argos3/cmake
+```
+
+If ARGoS was installed somewhere else, pass that prefix when configuring QUPA:
+
+```bash
+cmake ../src \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DARGOS_BUILD_FOR=simulator \
+  -DCMAKE_INSTALL_PREFIX=/path/to/argos/install/prefix
+```
+
+#### ARGoS does not find the `qupa` entity
+
+Build the plugin and make sure ARGoS can see the generated shared library:
+
+```bash
+cd ~/qupa_v2/build
+ls libargos3plugin_simulator_qupa.so
+export ARGOS_PLUGIN_PATH="$HOME/qupa_v2/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN_PATH}"
+argos3 -q all
+```
+
+If you prefer global installation, run `sudo make install` from `build/` and then
+`sudo ldconfig`.
+
+#### Compilation fails on `tag_equipped_entity.h` or `tag_medium.h`
+
+The current QUPA code uses ARGoS native tag support. Your ARGoS installation must
+provide these headers:
+
+```bash
+ls /usr/local/include/argos3/plugins/simulator/entities/tag_equipped_entity.h
+ls /usr/local/include/argos3/plugins/simulator/media/tag_medium.h
+```
+
+If they are missing, rebuild/install a recent ARGoS3 version that includes tag
+support, or configure QUPA against the ARGoS prefix that contains those headers.
+
+#### The tag does not appear
+
+Native tags are opt-in per robot. The `.argos` file must define a tag medium and
+the QUPA entity must reference it. When enabled, the tag is also rendered as a
+checkerboard square on top of the robot in the 3D visualization.
+
+Required media section:
 
 ```xml
 <media>
   <tag id="tags" index="grid" grid_size="5,5,5" />
 </media>
-
-<arena ...>
-  <qupa id="q0" marker_id="0" tag_medium="tags">
-    <body position="0,0,0" orientation="0,0,0" />
-    <controller config="my_controller" />
-  </qupa>
-</arena>
 ```
 
-`marker_id` becomes the tag payload. If `tag_medium` is omitted, the robot is
-created without a tag.
+Required QUPA attribute:
 
-### 6. Media material
+```xml
+<qupa id="q0" marker_id="0" tag_medium="tags">
+  <body position="0,0,0" orientation="0,0,0" />
+  <controller config="my_controller" />
+</qupa>
+```
+
+`examples/experiments/test_qupa.argos` already enables tags. Most other examples
+do not, so they will not show a tag unless you add `tag_medium="tags"` and the
+matching `<tag id="tags" ... />` medium. `marker_id` becomes the tag payload; if
+`marker_id` is omitted, QUPA derives it from trailing digits in the entity id and
+falls back to `0` when no trailing digits exist.
+
+The robot 3D model is rendered from `qupa.obj` at runtime (not baked into the
+code). The OBJ file lives in the plugin directory and is transformed to match
+the physical body dimensions (scale 1.13×, Y-up to Z-up rotation).
+
+## Media Material
 
 Here you can find a some examples (click on the image to show the video).
 
@@ -132,4 +280,3 @@ Here you can find a some examples (click on the image to show the video).
 
 3. Making experiments example 2
 [![Example 1](examples/experiments/images/example1.png)](https://drive.google.com/file/d/18gKZoMNuN__hlouXpRjukzwSWbfgSCyx/view?usp=drive_link)
-
