@@ -21,7 +21,7 @@
           <led id="leds" index="grid" grid_size="1,1,1"/> <!-- opcional: grid más fino -->
           <range_and_bearing id="rab" index="grid" grid_size="1,1,1" />
         </media>
-      <params script="../controllers/lua/camera_blobs_qupa.lua" />
+      <params script="examples/controllers/lua/camera_blobs_qupa.lua" />
     </lua_controller>
   </controllers>
 

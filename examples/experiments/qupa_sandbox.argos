@@ -31,7 +31,7 @@
         <colored_blob_omnidirectional_camera implementation="rot_z_only" medium="leds" show_rays="false" />
       </sensors>
       <!-- No required configuration -->
-      <params script="../controllers/lua/obstacle_avoidance.lua" />
+      <params script="examples/controllers/lua/obstacle_avoidance.lua" />
       <!-- Optionally, you can pass a script as a controller parameter: -->
       <!-- params script="../../src/testing/experiment/test_gripper.lua" / -->
     </lua_controller>
@@ -42,7 +42,7 @@
   <!-- * Arena configuration * -->
   <!-- *********************** -->
   <arena size="4, 5, 1" center="0,0,0.5">
-    <floor id="f" source="image" path="../experiments/images/floor.png" />
+    <floor id="f" source="image" path="examples/experiments/images/floor.png" />
 
     <box id="bn" size="0.1, 5, 0.2" movable="false">
       <body position="2,0,0"  orientation="0,0,0" />

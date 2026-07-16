@@ -22,7 +22,7 @@ This repository builds an external ARGoS3 robot plugin. The CMake project is in
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/coral-espol/qupa_v2.git
+git clone https://github.com/mbyr0n/qupa_v2.git
 cd qupa_v2
 ```
 
@@ -53,7 +53,7 @@ sudo apt install build-essential cmake git \
   libfreeimage-dev libfreeimageplus-dev \
   qtbase5-dev libqt5opengl5-dev qtwayland5 \
   freeglut3-dev libxi-dev libxmu-dev \
-  liblua5.3-dev lua5.3 doxygen graphviz
+  liblua5.3-dev lua5.3 pkg-config
 ```
 
 Ubuntu 24 does not ship `qt5-default`. Qt6 is the default Qt version, but ARGoS3
@@ -66,6 +66,7 @@ The plugin has been tested with ARGoS3 installed under `/usr/local`.
 ```bash
 git clone https://github.com/ilpincy/argos3.git
 cd argos3
+git checkout 3ef43eb857810a2a461a51f2574a9913cf56702f # 3.0.0-beta59
 mkdir -p build_simulator
 cd build_simulator
 cmake ../src \
@@ -73,8 +74,7 @@ cmake ../src \
   -DCMAKE_INSTALL_PREFIX=/usr/local \
   -DARGOS_BUILD_FOR=simulator
 make -j"$(nproc)"
-make doc
-sudo make install
+sudo cmake --install .
 sudo ldconfig
 ```
 
@@ -96,20 +96,16 @@ Return to the QUPA repository and configure CMake from `build/` using `../src`:
 ```bash
 cd ~/qupa_v2
 ls src/CMakeLists.txt
-rm -rf build
-mkdir build
-cd build
-cmake ../src \
+cmake -S src -B build \
   -DCMAKE_BUILD_TYPE=Release \
-  -DARGOS_BUILD_FOR=simulator \
   -DCMAKE_INSTALL_PREFIX=/usr/local
-make -j"$(nproc)"
+cmake --build build --parallel
 ```
 
 Expected build artifact:
 
 ```bash
-ls libargos3plugin_simulator_qupa.so
+ls build/libargos3plugin_simulator_qupa.so
 ```
 
 For development, you can load the plugin directly from `build/` without a global
@@ -125,7 +121,7 @@ To make that permanent, add the export line to your shell startup file
 Alternatively, install the plugin globally:
 
 ```bash
-sudo make install
+sudo cmake --install build
 sudo ldconfig
 ```
 
@@ -174,10 +170,8 @@ Correct flow:
 
 ```bash
 cd ~/qupa_v2
-rm -rf build
-mkdir build
-cd build
-cmake ../src
+cmake -S src -B build
+cmake --build build --parallel
 ```
 
 Incorrect flow:
@@ -219,7 +213,7 @@ export ARGOS_PLUGIN_PATH="$HOME/qupa_v2/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN
 argos3 -q all
 ```
 
-If you prefer global installation, run `sudo make install` from `build/` and then
+If you prefer global installation, run `sudo cmake --install build` from the repository root and then
 `sudo ldconfig`.
 
 #### Compilation fails on `tag_equipped_entity.h` or `tag_medium.h`
@@ -280,3 +274,30 @@ Here you can find a some examples (click on the image to show the video).
 
 3. Making experiments example 2
 [![Example 1](examples/experiments/images/example1.png)](https://drive.google.com/file/d/18gKZoMNuN__hlouXpRjukzwSWbfgSCyx/view?usp=drive_link)
+
+## Reproducibility
+
+The supported baseline is Ubuntu 24.04 with ARGoS `3.0.0-beta59`, pinned to
+commit `3ef43eb857810a2a461a51f2574a9913cf56702f`. ARGoS supports UNIX systems;
+Windows is not a supported target. The GitHub Actions workflow builds ARGoS and
+this plugin from clean checkouts, then runs a one-second headless experiment:
+
+```bash
+export ARGOS_PLUGIN_PATH="$PWD/build${ARGOS_PLUGIN_PATH:+:$ARGOS_PLUGIN_PATH}"
+argos3 -z -c examples/experiments/smoke_test.argos
+```
+
+All documented experiment commands must be run from the repository root so
+paths beginning with `examples/` resolve consistently.
+
+### External experiment
+
+`examples/experiments/arena_tams.argos` is retained as research data, but is not
+part of the reproducible examples. It requires the unpublished
+`control_qupa2.lua` controller and `libarena_led_program.so` loop-functions
+plugin. Its `/home/byron/collective_qupa/...` paths must not be used as an
+installation test.
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).

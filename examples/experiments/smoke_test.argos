@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<argos-configuration>
+  <framework>
+    <experiment length="1" ticks_per_second="10" random_seed="1" />
+    <system threads="0" />
+  </framework>
+
+  <controllers>
+    <lua_controller id="lua">
+      <actuators>
+        <differential_steering implementation="default" />
+      </actuators>
+      <sensors>
+        <qupa_proximity implementation="default" />
+      </sensors>
+      <params script="examples/controllers/lua/obstacle_avoidance.lua" />
+    </lua_controller>
+  </controllers>
+
+  <arena size="2,2,1" center="0,0,0.5">
+    <qupa id="q0">
+      <body position="0,0,0" orientation="0,0,0" />
+      <controller config="lua" />
+    </qupa>
+  </arena>
+
+  <media />
+
+  <physics_engines>
+    <dynamics2d id="dyn2d" />
+  </physics_engines>
+</argos-configuration>

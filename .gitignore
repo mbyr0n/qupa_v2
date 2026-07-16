@@ -1,11 +1,11 @@
 build/
 .vscode/
 *.json
+compile_commands.json
 
 # Legacy paths (moved to src/plugins/robots/qupa/)
 /arenas/
 /codigos/
-/src/CMakeLists.txt
 /src/control_interface/
 /src/simulator/
 

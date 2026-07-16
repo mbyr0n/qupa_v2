@@ -16,7 +16,7 @@
         <qupa_proximity implementation="default" show_rays="true" />
         
       </sensors>
-      <params script="../controllers/lua/obstacle_avoidance.lua" />
+      <params script="examples/controllers/lua/obstacle_avoidance.lua" />
     </lua_controller>
   </controllers>
 
