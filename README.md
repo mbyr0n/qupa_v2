@@ -34,8 +34,8 @@ ctest --test-dir build --output-on-failure
 ```
 
 Las pruebas cargan únicamente el QUPA compilado para la revisión. La referencia
-es Ubuntu 24.04 con ARGoS beta59
-(`3ef43eb857810a2a461a51f2574a9913cf56702f`). Los experimentos se ejecutan desde
+es Ubuntu 24.04 con ARGoS3
+(`4bb398cd6bfdd09fc919f24c9cccbff38370849b`). Los experimentos se ejecutan desde
 `examples/experiments/`, como muestran los comandos anteriores. `arena_tams.argos` requiere recursos externos y queda fuera
 de los ejemplos portables.
 

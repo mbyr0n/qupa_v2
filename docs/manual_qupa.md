@@ -19,7 +19,7 @@ no representa todavía los cinco LEDs anunciados para la plataforma física.
 Requisitos: ARGoS3 con soporte Lua, compilador C++17, CMake >=3.16, pkg-config y
 Lua 5.3 compatible con el ARGoS instalado. Qt5/OpenGL se utilizan cuando ARGoS
 incluye su visualización Qt. La referencia del proyecto es Ubuntu 24.04 y ARGoS
-beta59, commit `3ef43eb857810a2a461a51f2574a9913cf56702f`.
+commit `4bb398cd6bfdd09fc919f24c9cccbff38370849b`.
 
 Desde la raíz del repositorio:
 

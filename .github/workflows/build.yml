@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     env:
       ARGOS_PREFIX: ${{ github.workspace }}/argos-install
-      ARGOS_COMMIT: 3ef43eb857810a2a461a51f2574a9913cf56702f
+      ARGOS_COMMIT: 4bb398cd6bfdd09fc919f24c9cccbff38370849b
 
     steps:
       - uses: actions/checkout@v4
