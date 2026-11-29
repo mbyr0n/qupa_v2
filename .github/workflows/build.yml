@@ -31,7 +31,8 @@ jobs:
           cmake -S "$RUNNER_TEMP/argos3/src" -B "$RUNNER_TEMP/argos-build" \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$ARGOS_PREFIX" \
-            -DARGOS_BUILD_FOR=simulator
+            -DARGOS_BUILD_FOR=simulator \
+            -DARGOS_DOCUMENTATION=OFF
           cmake --build "$RUNNER_TEMP/argos-build" --parallel 2
           cmake --install "$RUNNER_TEMP/argos-build"
 
