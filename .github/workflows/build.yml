@@ -54,4 +54,6 @@ jobs:
           argos3 -z -c smoke_test.argos
 
       - name: Verify QUPA behavior and portable examples
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          export LD_LIBRARY_PATH="$ARGOS_PREFIX/lib/argos3:$ARGOS_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          ctest --test-dir build --output-on-failure
