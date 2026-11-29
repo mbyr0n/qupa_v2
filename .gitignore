@@ -1,17 +1,9 @@
-build/
+build*/
 .vscode/
+__pycache__/
+.pytest_cache/
+.metrics/
 *.json
 compile_commands.json
-
-# Legacy paths (moved to src/plugins/robots/qupa/)
-/arenas/
-/codigos/
-/src/control_interface/
-/src/simulator/
-
-# Auxiliary files (not for the fork)
-/docs/
-/tests/
 /graphify-out/
-/scripts/
 revision_*.md

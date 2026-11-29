@@ -11,6 +11,8 @@
 #include <argos3/core/simulator/simulator.h>
 
 #include "qupa_proximity_default_sensor.h"
+#include "qupa_entity.h"
+#include <argos3/plugins/simulator/entities/proximity_sensor_equipped_entity.h>
 
 namespace argos {
 
@@ -56,6 +58,12 @@ namespace argos {
 
    void CQupaProximityDefaultSensor::SetRobot(CComposableEntity& c_entity) {
       try {
+         auto& equipped = dynamic_cast<CQupaEntity&>(c_entity).GetProximitySensorEquippedEntity();
+         m_tReadings.resize(CQupaEntity::PROXIMITY_SENSOR_COUNT);
+         for(size_t i = 0; i < m_tReadings.size(); ++i) {
+            m_tReadings[i].Angle = equipped.GetSensor(i).Direction.GetZAngle();
+            m_tReadings[i].Angle.SignedNormalize();
+         }
          m_pcProximityImpl->SetRobot(c_entity);
       }
       catch(CARGoSException& ex) {
@@ -69,7 +77,7 @@ namespace argos {
    void CQupaProximityDefaultSensor::Init(TConfigurationNode& t_tree) {
       m_pcProximityImpl->Init(t_tree);
       // AÑADE ESTA LÍNEA para limitar el número de sensores a 6
-      m_tReadings.resize(6);
+
       Enable();// <-- añadido: activo por defecto
    }
 
@@ -81,9 +89,7 @@ namespace argos {
       m_pcProximityImpl->Update();
       // Obtengo las lecturas del sensor de proximidad y las guardo en m_tReadings
       const std::vector<Real>& tImplReadings = m_pcProximityImpl->GetReadings();
-      if(m_tReadings.size() != tImplReadings.size()) {
-         m_tReadings.resize(tImplReadings.size());
-      }
+
 
       for(size_t i = 0; i < m_tReadings.size(); ++i) {
          m_tReadings[i].Value = tImplReadings[i];
@@ -103,19 +109,6 @@ namespace argos {
 
    /****************************************/
    /****************************************/
-
-   /*void CQupaProximityDefaultSensor::Enable() {
-     CCI_Sensor::Enable();
-     m_pcProximityImpl->Enable();
-   } */
-
-   /****************************************/
-   /****************************************/
-
-   /*void CQupaProximityDefaultSensor::Disable() {
-     CCI_Sensor::Disable();
-     m_pcProximityImpl->Disable();
-   }*/
 
    void CQupaProximityDefaultSensor::Enable()  { m_bEnabled = true;  }  // <-- reemplazo
    void CQupaProximityDefaultSensor::Disable() { m_bEnabled = false; }  // <-- reemplazo

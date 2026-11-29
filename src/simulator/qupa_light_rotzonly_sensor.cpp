@@ -55,6 +55,8 @@ namespace argos {
 
    CQupaLightRotZOnlySensor::CQupaLightRotZOnlySensor() :
       m_pcEmbodiedEntity(nullptr),
+      m_pcLightEntity(nullptr),
+      m_pcControllableEntity(nullptr),
       m_bShowRays(false),
       m_pcRNG(nullptr),
       m_bAddNoise(false),

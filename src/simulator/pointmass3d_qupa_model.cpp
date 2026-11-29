@@ -10,9 +10,6 @@
 
 namespace argos {
 
-   static const Real QUPA_RADIUS                   = 0.07f;
-   static const Real QUPA_INTERWHEEL_DISTANCE      = 0.14f;
-   static const Real QUPA_HEIGHT                   = 0.15f;
 
    enum QUPA_WHEELS {
       QUPA_LEFT_WHEEL = 0,
@@ -26,6 +23,7 @@ namespace argos {
                                                       CQupaEntity& c_qupa) :
       CPointMass3DModel(c_engine, c_qupa.GetEmbodiedEntity()),
       m_cWheeledEntity(c_qupa.GetWheeledEntity()),
+      m_fAngularVelocity(0.0f),
       m_fCurrentWheelVelocity(m_cWheeledEntity.GetWheelVelocities()) {
       /* Register the origin anchor update method */
       RegisterAnchorMethod(GetEmbodiedEntity().GetOriginAnchor(),
@@ -52,15 +50,15 @@ namespace argos {
    void CPointMass3DQupaModel::UpdateFromEntityStatus() {
       m_cVelocity.Set((m_fCurrentWheelVelocity[QUPA_RIGHT_WHEEL] + m_fCurrentWheelVelocity[QUPA_LEFT_WHEEL])*0.5, 0.0, 0.0);
       m_cVelocity.RotateZ(m_cYaw);
-      m_fAngularVelocity = (m_fCurrentWheelVelocity[QUPA_RIGHT_WHEEL] - m_fCurrentWheelVelocity[QUPA_LEFT_WHEEL]) / QUPA_INTERWHEEL_DISTANCE;
+      m_fAngularVelocity = (m_fCurrentWheelVelocity[QUPA_RIGHT_WHEEL] - m_fCurrentWheelVelocity[QUPA_LEFT_WHEEL]) / Distance(m_cWheeledEntity.GetWheelPosition(0), m_cWheeledEntity.GetWheelPosition(1));
    }
 
    /****************************************/
    /****************************************/
 
    void CPointMass3DQupaModel::Step() {
-      m_cPosition += m_cVelocity * m_cPM3DEngine.GetPhysicsClockTick();
-      m_cYaw += CRadians(m_fAngularVelocity * m_cPM3DEngine.GetPhysicsClockTick());
+      m_cPosition += m_cVelocity * CPhysicsEngine::GetSimulationClockTick();
+      m_cYaw += CRadians(m_fAngularVelocity * CPhysicsEngine::GetSimulationClockTick());
    }
 
    /****************************************/
@@ -68,13 +66,13 @@ namespace argos {
 
    void CPointMass3DQupaModel::CalculateBoundingBox() {
       GetBoundingBox().MinCorner.Set(
-         GetEmbodiedEntity().GetOriginAnchor().Position.GetX() - QUPA_RADIUS,
-         GetEmbodiedEntity().GetOriginAnchor().Position.GetY() - QUPA_RADIUS,
+         GetEmbodiedEntity().GetOriginAnchor().Position.GetX() - CQupaEntity::BODY_RADIUS,
+         GetEmbodiedEntity().GetOriginAnchor().Position.GetY() - CQupaEntity::BODY_RADIUS,
          GetEmbodiedEntity().GetOriginAnchor().Position.GetZ());
       GetBoundingBox().MaxCorner.Set(
-         GetEmbodiedEntity().GetOriginAnchor().Position.GetX() + QUPA_RADIUS,
-         GetEmbodiedEntity().GetOriginAnchor().Position.GetY() + QUPA_RADIUS,
-         GetEmbodiedEntity().GetOriginAnchor().Position.GetZ() + QUPA_HEIGHT);
+         GetEmbodiedEntity().GetOriginAnchor().Position.GetX() + CQupaEntity::BODY_RADIUS,
+         GetEmbodiedEntity().GetOriginAnchor().Position.GetY() + CQupaEntity::BODY_RADIUS,
+         GetEmbodiedEntity().GetOriginAnchor().Position.GetZ() + CQupaEntity::BODY_HEIGHT);
    }
 
    /****************************************/
@@ -82,8 +80,8 @@ namespace argos {
 
    bool CPointMass3DQupaModel::CheckIntersectionWithRay(Real& f_t_on_ray,
                                                            const CRay3& c_ray) const {
-      CCylinder m_cShape(QUPA_RADIUS,
-                         QUPA_HEIGHT,
+      CCylinder m_cShape(CQupaEntity::BODY_RADIUS,
+                         CQupaEntity::BODY_HEIGHT,
                          m_cPosition,
                          CVector3::Z);
       bool bIntersects = m_cShape.Intersects(f_t_on_ray, c_ray);

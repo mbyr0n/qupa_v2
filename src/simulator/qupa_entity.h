@@ -24,6 +24,7 @@ namespace argos {
    class CPerspectiveCameraEquippedEntity;
    class CProximitySensorEquippedEntity;
    class CRABEquippedEntity;
+   class CSimpleRadioEquippedEntity;
    class CTagEquippedEntity;
 }
 
@@ -41,6 +42,15 @@ namespace argos {
 
    public:
 
+      // Shared physical dimensions, in metres. Models use this description.
+      static constexpr Real BODY_RADIUS = 0.07f;
+      static constexpr Real BODY_HEIGHT = 0.146899733f;
+      static constexpr size_t PROXIMITY_SENSOR_COUNT = 6;
+      static const CRadians PROXIMITY_SENSOR_ANGLES[PROXIMITY_SENSOR_COUNT];
+      Real GetInterwheelDistance() const {
+         return Distance(m_pcWheeledEntity->GetWheelPosition(0), m_pcWheeledEntity->GetWheelPosition(1));
+      }
+
       CQupaEntity();
 
       CQupaEntity(const std::string& str_id,
@@ -50,11 +60,13 @@ namespace argos {
                      Real f_rab_range = 3.0f,
                      size_t un_rab_data_size = 10,
                      const std::string& str_bat_model = "",
-                     const CRadians& c_omnicam_aperture = ToRadians(CDegrees(70.0f)),
+                     const CRadians& c_omnicam_aperture = ToRadians(CDegrees(80.0f)),
                      bool b_perspcam_front = true,
                      const CRadians& c_perspcam_aperture = ToRadians(CDegrees(30.0f)),
                      Real f_perspcam_focal_length = 0.035,
-                     Real f_perspcam_range = 2.0);
+                     Real f_perspcam_range = 2.0,
+                     const std::string& str_simple_radio_medium = "",
+                     Real f_simple_radio_range = 3.0);
 
       virtual void Init(TConfigurationNode& t_tree);
       virtual void Reset();
@@ -134,6 +146,15 @@ namespace argos {
 
    private:
 
+      void CreateSimpleRadio(const std::string& medium, Real range);
+      void CreateWheels();
+      void CreateLEDs();
+      void CreateProximity();
+      void CreateLight();
+      void CreateGripper();
+      void CreateGround();
+      void CreateDistanceScanner();
+
       CControllableEntity*                   m_pcControllableEntity;
       CQupaDistanceScannerEquippedEntity* m_pcDistanceScannerEquippedEntity;
       CQupaTurretEntity*                  m_pcTurretEntity;
@@ -149,6 +170,7 @@ namespace argos {
       CTagEquippedEntity*                    m_pcTagEquippedEntity;
       CWheeledEntity*                        m_pcWheeledEntity;
       CBatteryEquippedEntity*                m_pcBatteryEquippedEntity;
+      CSimpleRadioEquippedEntity* m_pcSimpleRadioEquippedEntity = nullptr;
       UInt32                                 m_unMarkerId;
    };
 

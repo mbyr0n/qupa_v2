@@ -15,7 +15,7 @@
         <!--qupa_base_ground implementation="rot_z_only" /-->
       </sensors>
       <!-- También requerido (puede ir vacío) -->
-      <params script="examples/controllers/lua/random_walk.lua" />
+      <params script="../controllers/random_walk.lua" />
     </lua_controller>
   </controllers>
 

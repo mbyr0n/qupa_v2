@@ -21,7 +21,7 @@
           <led id="leds" index="grid" grid_size="1,1,1"/> <!-- opcional: grid más fino -->
           <range_and_bearing id="rab" index="grid" grid_size="1,1,1" />
         </media>
-      <params script="examples/controllers/lua/camera_blobs_qupa.lua" />
+      <params script="../controllers/camera_blobs_qupa.lua" />
     </lua_controller>
   </controllers>
 
@@ -36,7 +36,7 @@
       <position method="uniform" min="-1,-1,0" max="1,1,0" />
       <orientation method="uniform" min="0,0,0" max="360,0,0" />
       <entity quantity="3" max_trials="100">
-        <qupa id="q" omnidirectional_camera_aperture="76">
+        <qupa id="q" omnidirectional_camera_aperture="60">
           <controller config="lua" />
         </qupa>
       </entity>

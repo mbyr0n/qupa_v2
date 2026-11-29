@@ -14,7 +14,7 @@
         <qupa_proximity implementation="default" show_rays="true"/>
         <colored_blob_omnidirectional_camera implementation="rot_z_only" medium="leds" show_rays="true" />
       </sensors>
-      <params script="examples/controllers/lua/control_strategy.lua" />
+      <params script="../controllers/control_strategy.lua" />
     </lua_controller>
   </controllers>
 <arena size="20, 20, 1" center="0,0,0.5">

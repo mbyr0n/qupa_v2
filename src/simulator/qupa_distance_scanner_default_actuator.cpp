@@ -16,6 +16,7 @@ namespace argos {
    /****************************************/
 
    CQupaDistanceScannerDefaultActuator::CQupaDistanceScannerDefaultActuator() :
+      m_pcDistanceScannerEquippedEntity(nullptr),
       m_fDesiredRotationSpeed(0.0f),
       m_unDesiredMode(CQupaDistanceScannerEquippedEntity::MODE_OFF) {}
 

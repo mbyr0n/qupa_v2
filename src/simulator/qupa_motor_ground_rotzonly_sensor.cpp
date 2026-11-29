@@ -45,6 +45,9 @@ namespace argos {
       m_pcEmbodiedEntity = &(c_entity.GetComponent<CEmbodiedEntity>("body"));
       m_pcGroundSensorEntity = &(c_entity.GetComponent<CGroundSensorEquippedEntity>("ground_sensors"));
       m_pcGroundSensorEntity->Enable();
+      for(size_t i = 0; i < 4; ++i) {
+         m_tReadings[i].Offset = m_pcGroundSensorEntity->GetSensor(i + 0).Offset * 100.0f;
+      }
       m_pcFloorEntity = &m_cSpace.GetFloorEntity();
    }
 

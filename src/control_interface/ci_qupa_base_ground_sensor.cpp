@@ -1,13 +1,38 @@
 
 /**
- * @file <argos3/plugins/robots/qupa/control_interface/ci_qupa_motor_ground_sensor.cpp>
+ * @file <argos3/plugins/robots/qupa/control_interface/ci_qupa_base_ground_sensor.cpp>
+ *
+ * @brief This file provides the implementation of the qupa base ground sensor.
+ *
+ * On the robot, there are two kinds of ground sensors.
+ *
+ * The BASE ground sensors are located on the main PCB, intertwined with the
+ * proximity sensors and evenly spaced. They are 8 and are useful for detecting
+ * holes.
+ *
+ * The MOTOR ground sensors are built on the motor PCB and located close to the
+ * motors. They are 4 and useful to detect changes in color on the ground (i.e.,
+ * for line following).
+ *
+ * This sensor provides access to the base sensors. The readings are in the following
+ * order (seeing the robot from TOP, battery socket is the BACK):
+ *
+ *      front
+ *
+ *        0      r
+ * l    1   7    i
+ * e  2       6  g
+ * f    3   5    h
+ * t      4      t
+ *
+ *       back
  *
  * @author Jose Santos
  * Gabriel Madroñero 
  * - <emails >
  */
 
-#include "ci_qupa_motor_ground_sensor.h"
+#include "ci_qupa_base_ground_sensor.h"
 
 #ifdef ARGOS_WITH_LUA
 #include <argos3/core/wrappers/lua/lua_utility.h>
@@ -18,27 +43,23 @@ namespace argos {
    /****************************************/
    /****************************************/
 
-   CCI_QupaMotorGroundSensor::CCI_QupaMotorGroundSensor() :
-      m_tReadings(4) {
-      // Set the values for the motor ground sensor offset (taken from the CAD model, in cm)
-      m_tReadings[0].Offset.Set( 6.3, 1.16);
-      m_tReadings[1].Offset.Set(-6.3, 1.16);
-      m_tReadings[2].Offset.Set(-6.3,-1.16);
-      m_tReadings[3].Offset.Set( 6.3,-1.16);
+   CCI_QupaBaseGroundSensor::CCI_QupaBaseGroundSensor() :
+      m_tReadings(8) {
+
    }
-    
+
    /****************************************/
    /****************************************/
 
-   const CCI_QupaMotorGroundSensor::TReadings& CCI_QupaMotorGroundSensor::GetReadings() const {
+   const CCI_QupaBaseGroundSensor::TReadings& CCI_QupaBaseGroundSensor::GetReadings() const {
      return m_tReadings;
    }
-
+      
    /****************************************/
    /****************************************/
 
    std::ostream& operator<<(std::ostream& c_os,
-                            const CCI_QupaMotorGroundSensor::SReading& s_reading) {
+                            const CCI_QupaBaseGroundSensor::SReading& s_reading) {
       c_os << "Value=<" << s_reading.Value
            << ">, Offset=<" << s_reading.Offset << ">";
       return c_os;
@@ -46,9 +67,9 @@ namespace argos {
 
    /****************************************/
    /****************************************/
-   
+
    std::ostream& operator<<(std::ostream& c_os,
-                            const CCI_QupaMotorGroundSensor::TReadings& t_readings) {
+                            const CCI_QupaBaseGroundSensor::TReadings& t_readings) {
       if(! t_readings.empty()) {
          c_os << "{ " << t_readings[0].Value << " }";
          for(UInt32 i = 1; i < t_readings.size(); ++i) {
@@ -61,10 +82,10 @@ namespace argos {
 
    /****************************************/
    /****************************************/
-   
+
 #ifdef ARGOS_WITH_LUA
-   void CCI_QupaMotorGroundSensor::CreateLuaState(lua_State* pt_lua_state) {
-      CLuaUtility::OpenRobotStateTable(pt_lua_state, "motor_ground");
+   void CCI_QupaBaseGroundSensor::CreateLuaState(lua_State* pt_lua_state) {
+      CLuaUtility::OpenRobotStateTable(pt_lua_state, "base_ground");
       for(size_t i = 0; i < m_tReadings.size(); ++i) {
          CLuaUtility::StartTable(pt_lua_state, i+1                            );
          CLuaUtility::AddToTable(pt_lua_state, "offset", m_tReadings[i].Offset);
@@ -79,8 +100,8 @@ namespace argos {
    /****************************************/
 
 #ifdef ARGOS_WITH_LUA
-   void CCI_QupaMotorGroundSensor::ReadingsToLuaState(lua_State* pt_lua_state) {
-      lua_getfield(pt_lua_state, -1, "motor_ground");
+   void CCI_QupaBaseGroundSensor::ReadingsToLuaState(lua_State* pt_lua_state) {
+      lua_getfield(pt_lua_state, -1, "base_ground");
       for(size_t i = 0; i < m_tReadings.size(); ++i) {
          lua_pushnumber(pt_lua_state, i+1                 );
          lua_gettable  (pt_lua_state, -2                  );

@@ -18,26 +18,11 @@ namespace argos {
    /****************************************/
    /****************************************/
 
-   static const size_t QUPA_PROXIMITY_SENSOR_COUNT = 6;
-   static const CRadians QUPA_PROXIMITY_SENSOR_ANGLES[QUPA_PROXIMITY_SENSOR_COUNT] = {
-      CRadians(0.0f),
-      CRadians(-ARGOS_PI / 4.0f),
-      CRadians(ARGOS_PI / 4.0f),
-      CRadians(-ARGOS_PI / 2.0f),
-      CRadians(ARGOS_PI / 2.0f),
-      CRadians(ARGOS_PI)
-   };
-
    /****************************************/
    /****************************************/
 
    CCI_QupaProximitySensor::CCI_QupaProximitySensor() :
-      m_tReadings(QUPA_PROXIMITY_SENSOR_COUNT) {
-       for(size_t i = 0; i < QUPA_PROXIMITY_SENSOR_COUNT; ++i) {
-          m_tReadings[i].Angle = QUPA_PROXIMITY_SENSOR_ANGLES[i];
-          m_tReadings[i].Angle.SignedNormalize();
-       }
-   }
+      m_tReadings() {}
 
    /****************************************/
    /****************************************/

@@ -19,9 +19,6 @@ namespace argos {
    static const Real PD_P_CONSTANT = 0.4;
    static const Real PD_D_CONSTANT = 0.2;
 
-   static const Real QUPA_RADIUS                   = 0.07f;
-   static const Real QUPA_INTERWHEEL_DISTANCE      = 0.14f;
-   static const Real QUPA_HEIGHT                   = 0.146899733f;
 
    /* FUERZA: 30f es suficiente para mover 5kg con fricción */
    static const Real QUPA_MAX_FORCE                = 30.f;
@@ -51,7 +48,7 @@ namespace argos {
       m_cDiffSteering(c_engine,
                       QUPA_MAX_FORCE,
                       QUPA_MAX_TORQUE,
-                      QUPA_INTERWHEEL_DISTANCE,
+                      c_entity.GetInterwheelDistance(),
                       c_entity.GetConfigurationNode()),
       m_pcGripper(nullptr),
       m_pcGrippable(nullptr),
@@ -73,7 +70,7 @@ namespace argos {
                         cpBodyNew(m_fMass,
                                   cpMomentForCircle(m_fMass,
                                                     0.0f,
-                                                    QUPA_RADIUS + QUPA_RADIUS,
+                                                    CQupaEntity::BODY_RADIUS + CQupaEntity::BODY_RADIUS,
                                                     cpvzero)));
       const CVector3& cPosition = GetEmbodiedEntity().GetOriginAnchor().Position;
       m_ptActualBaseBody->p = cpv(cPosition.GetX(), cPosition.GetY());
@@ -84,7 +81,7 @@ namespace argos {
       m_ptBaseShape =
          cpSpaceAddShape(GetDynamics2DEngine().GetPhysicsSpace(),
                          cpCircleShapeNew(m_ptActualBaseBody,
-                                          QUPA_RADIUS,
+                                          CQupaEntity::BODY_RADIUS,
                                           cpvzero));
       m_ptBaseShape->e = 0.0; // No elasticity
       m_ptBaseShape->u = 0.7; // Lots of friction
@@ -94,14 +91,14 @@ namespace argos {
       /* Constrain the actual base body to follow the diff steering control */
       m_cDiffSteering.AttachTo(m_ptActualBaseBody);
       /* Add the body so that the default methods work as expected */
-      AddBody(m_ptActualBaseBody, cpvzero, 0, QUPA_HEIGHT);
+      AddBody(m_ptActualBaseBody, cpvzero, 0, CQupaEntity::BODY_HEIGHT);
       /* Create the gripper body */      
       m_ptActualGripperBody =
          cpSpaceAddBody(GetDynamics2DEngine().GetPhysicsSpace(),
                         cpBodyNew(m_fMass / 20.0,
                                   cpMomentForCircle(m_fMass,
                                                     0.0f,
-                                                    QUPA_RADIUS + QUPA_RADIUS,
+                                                    CQupaEntity::BODY_RADIUS + CQupaEntity::BODY_RADIUS,
                                                     cpvzero)));
       m_ptActualGripperBody->p = cpv(cPosition.GetX(), cPosition.GetY());
       cpBodySetAngle(m_ptActualGripperBody,
@@ -112,7 +109,7 @@ namespace argos {
          cpSpaceAddShape(GetDynamics2DEngine().GetPhysicsSpace(),
                          cpCircleShapeNew(m_ptActualGripperBody,
                                           0.01f,
-                                          cpv(QUPA_RADIUS, 0.0f)));
+                                          cpv(CQupaEntity::BODY_RADIUS, 0.0f)));
       m_pcGripper = new CDynamics2DGripper(GetDynamics2DEngine(),
                                            m_cGripperEntity,
                                            ptGripperShape);
@@ -131,7 +128,7 @@ namespace argos {
       m_ptBaseGripperAngularMotion->maxBias = 0.0f; /* disable joint correction */
       m_ptBaseGripperAngularMotion->maxForce = QUPA_MAX_TORQUE; /* limit the dragging torque */
       /* Add the gripper body so that the default methods work as expected */
-      AddBody(m_ptActualGripperBody, cpvzero, 0, QUPA_HEIGHT);
+      AddBody(m_ptActualGripperBody, cpvzero, 0, CQupaEntity::BODY_HEIGHT);
       /* Switch to active mode if necessary */
       if(m_unLastTurretMode == MODE_SPEED_CONTROL ||
          m_unLastTurretMode == MODE_POSITION_CONTROL) {
@@ -207,7 +204,7 @@ namespace argos {
       GetBoundingBox().MinCorner.SetZ(GetDynamics2DEngine().GetElevation());
       GetBoundingBox().MaxCorner.SetX(m_ptBaseShape->bb.r);
       GetBoundingBox().MaxCorner.SetY(m_ptBaseShape->bb.t);
-      GetBoundingBox().MaxCorner.SetZ(GetDynamics2DEngine().GetElevation() + QUPA_HEIGHT);
+      GetBoundingBox().MaxCorner.SetZ(GetDynamics2DEngine().GetElevation() + CQupaEntity::BODY_HEIGHT);
    }
 
    /****************************************/
@@ -362,11 +359,11 @@ namespace argos {
    /****************************************/
 
    void CDynamics2DQupaModel::UpdatePerspectiveCameraAnchor(SAnchor& s_anchor) {
-      s_anchor.Position.SetX(m_ptActualBaseBody->p.x + s_anchor.OffsetPosition.GetX());
-      s_anchor.Position.SetY(m_ptActualBaseBody->p.y + s_anchor.OffsetPosition.GetY());
-      s_anchor.Orientation =
-         s_anchor.OffsetOrientation *
-         CQuaternion(CRadians(m_ptActualBaseBody->a), CVector3::Z);
+      const auto& origin = GetEmbodiedEntity().GetOriginAnchor();
+      s_anchor.Position = s_anchor.OffsetPosition;
+      s_anchor.Position.Rotate(origin.Orientation);
+      s_anchor.Position += origin.Position;
+      s_anchor.Orientation = origin.Orientation * s_anchor.OffsetOrientation;
    }
 
    /****************************************/

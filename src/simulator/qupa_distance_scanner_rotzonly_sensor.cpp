@@ -17,15 +17,15 @@ namespace argos {
    /****************************************/
    /****************************************/
 
-   static const Real QUPA_RADIUS           = 0.07f;
+
 
    static const Real SHORT_RANGE_MIN_DISTANCE = 0.0f;
-   static const Real SHORT_RANGE_RAY_START    = QUPA_RADIUS;
-   static const Real SHORT_RANGE_RAY_END      = QUPA_RADIUS + 0.1f;
+   static const Real SHORT_RANGE_RAY_START    = CQupaEntity::BODY_RADIUS;
+   static const Real SHORT_RANGE_RAY_END      = CQupaEntity::BODY_RADIUS + 0.1f;
 
    static const Real LONG_RANGE_MIN_DISTANCE  = 0.012f;
-   static const Real LONG_RANGE_RAY_START     = QUPA_RADIUS;
-   static const Real LONG_RANGE_RAY_END       = QUPA_RADIUS + 0.5f;
+   static const Real LONG_RANGE_RAY_START     = CQupaEntity::BODY_RADIUS;
+   static const Real LONG_RANGE_RAY_END       = CQupaEntity::BODY_RADIUS + 0.5f;
 
    static const Real SENSOR_ELEVATION         = 0.123199866f;
 
@@ -36,6 +36,9 @@ namespace argos {
       m_pcRNG(nullptr),
       m_bAddNoise(false),
       m_cSpace(CSimulator::GetInstance().GetSpace()),
+      m_pcDistScanEntity(nullptr),
+      m_pcControllableEntity(nullptr),
+      m_pcEmbodiedEntity(nullptr),
       m_bShowRays(false) {}
 
    /****************************************/

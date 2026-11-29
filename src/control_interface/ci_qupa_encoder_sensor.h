@@ -1,18 +1,7 @@
-/**
- * @file <argos3/plugins/robots/qupa/control_interface/ci_qupa_encoder_sensor.h>
- *
- * @brief This file provides the definition of the qupa encoder sensor. It
-
- * This file provides the definition of the qupa encoder sensor. It
- * returns the distance covered by the wheels in the last control step.
- * Moreover, the interaxis distance of each robot is unique.
- * On the qupa there is a sensor that, at start-up, measure this distance,
- * i.e. the external distance between the two wheels.
- * This value is measured once at start-up and then is left constant.
- *
- * @author Jose Santos
- * Gabriel Madroñero 
- * - <emails >
+/** QUPA ideal wheel odometry.
+ * Signed wheel travel in metres during the last control step.
+ * Axis length is the distance between wheel centres, in metres.
+ * These readings model wheel rotation; they do not measure slip or ground truth.
  */
 
 #ifndef CCI_QUPA_ENCODER_SENSOR_H
@@ -31,13 +20,7 @@ namespace argos {
 
    public:
 
-      /**
-       * The DTO of the encoder
-       * It returns the distance covered by the wheels in the last timestep
-       * In addition it returns the value of the interaxis distance.
-       * i.e. the external distance between the two wheels.
-       * This value is measured once at start-up and then is left constant.
-       */
+      /** Distance per control step and fixed wheel-centre separation, in metres. */
       struct SReading {
          Real CoveredDistanceLeftWheel;
          Real CoveredDistanceRightWheel;
